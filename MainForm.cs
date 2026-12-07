@@ -158,7 +158,7 @@ namespace MareYTDownloader
 
         private void BuildWindow()
         {
-            Tag = "Mare YT Downloader • v0.4.2";
+            Tag = "Mare YT Downloader • v0.4.3";
             Text = Tag.ToString();
             StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(940, 650);
@@ -171,7 +171,7 @@ namespace MareYTDownloader
             var header = new Panel { Dock = DockStyle.Top, Height = 98, BackColor = background, Padding = new Padding(24, 16, 24, 12) };
             var brand = new Label { Text = "Mare YT Downloader", Tag = "Mare YT Downloader", Font = new Font("Segoe UI Semibold", 20F, FontStyle.Bold), ForeColor = foreground, AutoSize = true, Location = new Point(24, 14) };
             var subtitle = new Label { Text = T("A simple desktop front end for yt-dlp"), Tag = "A simple desktop front end for yt-dlp", Font = new Font("Segoe UI", 9F), ForeColor = muted, AutoSize = true, Location = new Point(27, 55) };
-            var version = new Label { Text = "v0.4.2", Tag = "v0.4.2", Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold), ForeColor = accent, AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(1015, 29) };
+            var version = new Label { Text = "v0.4.3", Tag = "v0.4.3", Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold), ForeColor = accent, AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(1015, 29) };
             header.Controls.Add(brand);
             header.Controls.Add(subtitle);
             header.Controls.Add(version);
@@ -242,13 +242,22 @@ namespace MareYTDownloader
             optionsCard.Controls.Add(qualityCombo);
 
             optionsCard.Controls.Add(MakeLabel("Save to", 18, 118, 90, false));
-            folderBox = new TextBox { Location = new Point(18, 141), Size = new Size(760, 28), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = surfaceLight, ForeColor = foreground, BorderStyle = BorderStyle.FixedSingle };
+            folderBox = new TextBox { Location = new Point(18, 141), Size = new Size(760, 28), Anchor = AnchorStyles.Top | AnchorStyles.Left, BackColor = surfaceLight, ForeColor = foreground, BorderStyle = BorderStyle.FixedSingle };
             folderBox.TextChanged += delegate { settings.DownloadFolder = folderBox.Text; SaveSettings(); };
             var browse = MakeButton("Browse", 790, 138, 100, 32, false);
-            browse.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            browse.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             browse.Click += delegate { BrowseFolder(); };
             optionsCard.Controls.Add(folderBox);
             optionsCard.Controls.Add(browse);
+            Action layoutFolderRow = delegate
+            {
+                int browseLeft = Math.Min(790, Math.Max(230, optionsCard.ClientSize.Width - 118));
+                int fieldWidth = Math.Max(200, browseLeft - 30);
+                folderBox.SetBounds(18, 141, Math.Min(760, fieldWidth), 28);
+                browse.SetBounds(browseLeft, 138, 100, 32);
+            };
+            optionsCard.Resize += delegate { layoutFolderRow(); };
+            layoutFolderRow();
 
             queueButton = MakeButton("Add to queue and start", 18, 373, 220, 42, true);
             queueButton.Click += delegate { AddQueueItem(); };
@@ -392,21 +401,32 @@ namespace MareYTDownloader
             var pathsCard = new Panel { Location = new Point(18, 482), Size = new Size(920, 155), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = surface };
             pathsCard.Controls.Add(MakeLabel("Optional custom tool paths", 18, 16, 400, true));
             pathsCard.Controls.Add(MakeLabel("FFmpeg", 20, 51, 75, false));
-            ffmpegPathBox = new TextBox { Location = new Point(100, 48), Size = new Size(650, 27), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = surfaceLight, ForeColor = foreground, BorderStyle = BorderStyle.FixedSingle };
+            ffmpegPathBox = new TextBox { Location = new Point(100, 48), Size = new Size(650, 27), Anchor = AnchorStyles.Top | AnchorStyles.Left, BackColor = surfaceLight, ForeColor = foreground, BorderStyle = BorderStyle.FixedSingle };
             ffmpegPathBox.TextChanged += delegate { settings.FFmpegPath = ffmpegPathBox.Text; SaveSettings(); };
             var browseFfmpeg = MakeButton("Browse", 760, 46, 105, 32, false);
-            browseFfmpeg.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            browseFfmpeg.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             browseFfmpeg.Click += delegate { BrowseExecutable(ffmpegPathBox, "ffmpeg.exe"); };
             pathsCard.Controls.Add(ffmpegPathBox);
             pathsCard.Controls.Add(browseFfmpeg);
             pathsCard.Controls.Add(MakeLabel("Deno", 20, 91, 75, false));
-            denoPathBox = new TextBox { Location = new Point(100, 88), Size = new Size(650, 27), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = surfaceLight, ForeColor = foreground, BorderStyle = BorderStyle.FixedSingle };
+            denoPathBox = new TextBox { Location = new Point(100, 88), Size = new Size(650, 27), Anchor = AnchorStyles.Top | AnchorStyles.Left, BackColor = surfaceLight, ForeColor = foreground, BorderStyle = BorderStyle.FixedSingle };
             denoPathBox.TextChanged += delegate { settings.DenoPath = denoPathBox.Text; SaveSettings(); };
             var browseDeno = MakeButton("Browse", 760, 86, 105, 32, false);
-            browseDeno.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            browseDeno.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             browseDeno.Click += delegate { BrowseExecutable(denoPathBox, "deno.exe"); };
             pathsCard.Controls.Add(denoPathBox);
             pathsCard.Controls.Add(browseDeno);
+            Action layoutToolPaths = delegate
+            {
+                int browseLeft = Math.Min(760, Math.Max(290, pathsCard.ClientSize.Width - 123));
+                int fieldWidth = Math.Max(180, browseLeft - 110);
+                ffmpegPathBox.SetBounds(100, 48, Math.Min(650, fieldWidth), 27);
+                browseFfmpeg.SetBounds(browseLeft, 46, 105, 32);
+                denoPathBox.SetBounds(100, 88, Math.Min(650, fieldWidth), 27);
+                browseDeno.SetBounds(browseLeft, 86, 105, 32);
+            };
+            pathsCard.Resize += delegate { layoutToolPaths(); };
+            layoutToolPaths();
 
             root.Controls.Add(updateCard);
             root.Controls.Add(diagnosticsCard);
@@ -1120,7 +1140,7 @@ namespace MareYTDownloader
             string url = "https://api.github.com/repos/" + repository + "/releases?per_page=1";
             var request = (HttpWebRequest)WebRequest.Create(url);
             request.Method = "GET";
-            request.UserAgent = "Mare-YT-Downloader/0.4.2";
+            request.UserAgent = "Mare-YT-Downloader/0.4.3";
             request.Accept = "application/vnd.github+json";
             request.Timeout = 45000;
             request.ReadWriteTimeout = 45000;
@@ -1164,7 +1184,7 @@ namespace MareYTDownloader
             if (File.Exists(destination)) File.Delete(destination);
             var request = (HttpWebRequest)WebRequest.Create(url);
             request.Method = "GET";
-            request.UserAgent = "Mare-YT-Downloader/0.4.2";
+            request.UserAgent = "Mare-YT-Downloader/0.4.3";
             request.Timeout = 60000;
             request.ReadWriteTimeout = 60000;
             using (var response = (HttpWebResponse)request.GetResponse())

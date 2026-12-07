@@ -1,4 +1,4 @@
-# Mare YT Downloader v0.4.2
+# Mare YT Downloader v0.4.3
 
 ![A Mare YT Downloader alkalmazásikonja](MareYTDownloader.png)
 
@@ -24,6 +24,7 @@ Nincs szükség Pythonra, telepítőre vagy rendszergazdai jogosultságra. Windo
 - Indításkori frissítésellenőrzés, opcionális automatikus yt-dlp-frissítés, kézi ellenőrzés, Stable/Nightly csatornák. Frissítés csak elemzés és letöltések befejezése után történik.
 - Diagnosztika yt-dlp-hez, JavaScript-futtatókörnyezetekhez, FFmpeg-hez és FFprobe-hoz.
 - Egyedi ikon az alkalmazásablakban, a tálcán és az értesítési területen.
+- A mappa- és eszközútvonal-mezők ablakátméretezéskor is jól olvasható szélességűek maradnak.
 
 ## yt-dlp, JavaScript és FFmpeg
 

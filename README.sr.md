@@ -1,4 +1,4 @@
-# Mare YT Downloader v0.4.2
+# Mare YT Downloader v0.4.3
 
 ![Ikonica aplikacije Mare YT Downloader](MareYTDownloader.png)
 
@@ -24,6 +24,7 @@ Nisu potrebni Python, instalacioni program ni administratorska prava. Preporuču
 - Provera ažuriranja pri pokretanju, opcionalno automatsko ažuriranje yt-dlp-a, ručna provera i kanali Stable/Nightly. Ažuriranje čeka da se završe analiza i preuzimanja.
 - Dijagnostika za yt-dlp, JavaScript runtime, FFmpeg i FFprobe.
 - Prilagođena ikonica u prozoru aplikacije, traci zadataka i sistemskoj traci.
+- Polja za folder i putanje alata zadržavaju preglednu širinu pri promeni veličine prozora.
 
 ## yt-dlp, JavaScript i FFmpeg
 

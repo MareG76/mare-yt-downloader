@@ -1,4 +1,4 @@
-# Mare YT Downloader v0.4.2
+# Mare YT Downloader v0.4.3
 
 ![Mare YT Downloader app icon](MareYTDownloader.png)
 
@@ -24,6 +24,7 @@ No Python, installer, or administrator rights are required. Windows 10/11 with .
 - Startup checks, optional automatic yt-dlp updates, manual update, Stable/Nightly channels. Updates wait until analysis and downloads are idle.
 - Diagnostics for yt-dlp, JavaScript runtimes, FFmpeg, and FFprobe.
 - Custom icon in the app window, taskbar, and system tray.
+- Folder and custom tool path fields keep a readable width as the window resizes.
 
 ## yt-dlp, JavaScript, and FFmpeg
 
