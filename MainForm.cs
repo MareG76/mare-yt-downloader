@@ -111,6 +111,7 @@ namespace MareYTDownloader
         private TextBox denoPathBox;
         private Button updateButton;
         private NotifyIcon trayIcon;
+        private Icon appIcon;
         private ContextMenuStrip trayMenu;
         private System.Windows.Forms.Timer queueTimer;
 
@@ -138,6 +139,8 @@ namespace MareYTDownloader
             Directory.CreateDirectory(appData);
             Directory.CreateDirectory(toolsFolder);
             settings = LoadSettings();
+            appIcon = LoadApplicationIcon();
+            Icon = appIcon;
             BuildWindow();
             LoadSettingsIntoControls();
             RefreshQueue();
@@ -155,7 +158,7 @@ namespace MareYTDownloader
 
         private void BuildWindow()
         {
-            Tag = "Mare YT Downloader • v0.4.1";
+            Tag = "Mare YT Downloader • v0.4.2";
             Text = Tag.ToString();
             StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(940, 650);
@@ -168,7 +171,7 @@ namespace MareYTDownloader
             var header = new Panel { Dock = DockStyle.Top, Height = 98, BackColor = background, Padding = new Padding(24, 16, 24, 12) };
             var brand = new Label { Text = "Mare YT Downloader", Tag = "Mare YT Downloader", Font = new Font("Segoe UI Semibold", 20F, FontStyle.Bold), ForeColor = foreground, AutoSize = true, Location = new Point(24, 14) };
             var subtitle = new Label { Text = T("A simple desktop front end for yt-dlp"), Tag = "A simple desktop front end for yt-dlp", Font = new Font("Segoe UI", 9F), ForeColor = muted, AutoSize = true, Location = new Point(27, 55) };
-            var version = new Label { Text = "v0.4.1", Tag = "v0.4.1", Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold), ForeColor = accent, AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(1015, 29) };
+            var version = new Label { Text = "v0.4.2", Tag = "v0.4.2", Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold), ForeColor = accent, AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(1015, 29) };
             header.Controls.Add(brand);
             header.Controls.Add(subtitle);
             header.Controls.Add(version);
@@ -1117,7 +1120,7 @@ namespace MareYTDownloader
             string url = "https://api.github.com/repos/" + repository + "/releases?per_page=1";
             var request = (HttpWebRequest)WebRequest.Create(url);
             request.Method = "GET";
-            request.UserAgent = "Mare-YT-Downloader/0.4.1";
+            request.UserAgent = "Mare-YT-Downloader/0.4.2";
             request.Accept = "application/vnd.github+json";
             request.Timeout = 45000;
             request.ReadWriteTimeout = 45000;
@@ -1161,7 +1164,7 @@ namespace MareYTDownloader
             if (File.Exists(destination)) File.Delete(destination);
             var request = (HttpWebRequest)WebRequest.Create(url);
             request.Method = "GET";
-            request.UserAgent = "Mare-YT-Downloader/0.4.1";
+            request.UserAgent = "Mare-YT-Downloader/0.4.2";
             request.Timeout = 60000;
             request.ReadWriteTimeout = 60000;
             using (var response = (HttpWebResponse)request.GetResponse())
@@ -1414,8 +1417,19 @@ namespace MareYTDownloader
             trayMenu = new ContextMenuStrip();
             trayMenu.Items.Add(T("Open Mare YT Downloader"), null, delegate { ShowFromTray(); });
             trayMenu.Items.Add(T("Exit"), null, delegate { ExitFromTray(); });
-            trayIcon = new NotifyIcon { Icon = SystemIcons.Application, Text = T("Mare YT Downloader"), Visible = true, ContextMenuStrip = trayMenu };
+            trayIcon = new NotifyIcon { Icon = appIcon, Text = T("Mare YT Downloader"), Visible = true, ContextMenuStrip = trayMenu };
             trayIcon.DoubleClick += delegate { ShowFromTray(); };
+        }
+
+        private static Icon LoadApplicationIcon()
+        {
+            try
+            {
+                var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+                if (icon != null) return icon;
+            }
+            catch { }
+            return SystemIcons.Application;
         }
 
         private void ShowFromTray()

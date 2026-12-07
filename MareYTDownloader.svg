@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="tile" x1="32" y1="20" x2="224" y2="244" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#172337"/>
+      <stop offset="1" stop-color="#0c1320"/>
+    </linearGradient>
+    <linearGradient id="video" x1="62" y1="35" x2="195" y2="153" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff6a70"/>
+      <stop offset="1" stop-color="#e53851"/>
+    </linearGradient>
+    <linearGradient id="download" x1="99" y1="148" x2="158" y2="210" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7ceaff"/>
+      <stop offset="1" stop-color="#31b8ee"/>
+    </linearGradient>
+    <filter id="shadow" x="24" y="20" width="208" height="226" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+  <rect x="5" y="5" width="246" height="246" rx="59" fill="url(#tile)" stroke="#40516c" stroke-width="3"/>
+  <path d="M24 169c32 19 64 28 104 28 40 0 74-10 104-28v50a27 27 0 0 1-27 27H51a27 27 0 0 1-27-27z" fill="#22324a" opacity=".38"/>
+  <rect x="49" y="40" width="158" height="114" rx="31" fill="#000" opacity=".25" filter="url(#shadow)"/>
+  <rect x="49" y="35" width="158" height="114" rx="31" fill="url(#video)"/>
+  <path d="M106 64c-3-2-7 0-7 4v48c0 4 4 6 7 4l45-24c4-2 4-7 0-9z" fill="#fff"/>
+  <path d="M118 145h20v34h19l-29 29-29-29h19z" fill="#000" opacity=".25" filter="url(#shadow)"/>
+  <path d="M118 143h20v34h19l-29 29-29-29h19z" fill="url(#download)"/>
+</svg>
