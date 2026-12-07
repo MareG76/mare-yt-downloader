@@ -1,4 +1,4 @@
-# Mare YT Downloader v0.4.0
+# Mare YT Downloader v0.4.1
 
 Windows desktop aplikacija za preuzimanje video i audio sadržaja pomoću yt-dlp-a. Interfejs je dostupan na engleskom, srpskom (latinica) i mađarskom. Jezik se bira u **Podešavanja → Jezik interfejsa** i čuva se nakon zatvaranja aplikacije.
 
@@ -17,7 +17,7 @@ Nisu potrebni Python, instalacioni program ni administratorska prava. Preporuču
 
 - Interfejs na engleskom, srpskom i mađarskom; izbor se pamti.
 - Osnovni kvaliteti i Napredni izbor video/audio formata iz yt-dlp metapodataka.
-- Prepoznavanje plejlista, red preuzimanja, napredak, otkazivanje i ponovni pokušaj.
+- Prepoznavanje plejlista, red preuzimanja, napredak, otkazivanje, ponovni pokušaj i uklanjanje pojedinačnih stavki.
 - Lepljenje iz privremene memorije i pamćenje fascikle za preuzimanje.
 - Provera ažuriranja pri pokretanju, opcionalno automatsko ažuriranje yt-dlp-a, ručna provera i kanali Stable/Nightly. Ažuriranje čeka da se završe analiza i preuzimanja.
 - Dijagnostika za yt-dlp, JavaScript runtime, FFmpeg i FFprobe.

@@ -1,4 +1,4 @@
-# Mare YT Downloader v0.4.0
+# Mare YT Downloader v0.4.1
 
 Windows asztali alkalmazás videók és hanganyagok letöltéséhez yt-dlp használatával. A felület angol, szerb (latin betűs) és magyar nyelven érhető el. A nyelv a **Beállítások → Felület nyelve** menüben választható ki, és az alkalmazás megjegyzi.
 
@@ -17,7 +17,7 @@ Nincs szükség Pythonra, telepítőre vagy rendszergazdai jogosultságra. Windo
 
 - Angol, szerb és magyar felület; a kiválasztott nyelv megmarad.
 - Alap minőségi beállítások és Speciális videó/hang formátumok az yt-dlp metaadataiból.
-- Lejátszási listák felismerése, letöltési sor, folyamatjelzés, megszakítás és újrapróbálás.
+- Lejátszási listák felismerése, letöltési sor, folyamatjelzés, megszakítás, újrapróbálás és egyedi elemek eltávolítása.
 - Vágólapról beillesztés és a letöltési mappa megjegyzése.
 - Indításkori frissítésellenőrzés, opcionális automatikus yt-dlp-frissítés, kézi ellenőrzés, Stable/Nightly csatornák. Frissítés csak elemzés és letöltések befejezése után történik.
 - Diagnosztika yt-dlp-hez, JavaScript-futtatókörnyezetekhez, FFmpeg-hez és FFprobe-hoz.

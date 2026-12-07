@@ -54,6 +54,7 @@ namespace MareYTDownloader
         public bool ConvertToMp3;
         public bool Playlist;
         public volatile bool CancelRequested;
+        public volatile bool RemoveWhenFinished;
     }
 
     internal sealed class ProcessResult
@@ -154,7 +155,7 @@ namespace MareYTDownloader
 
         private void BuildWindow()
         {
-            Tag = "Mare YT Downloader • v0.4.0";
+            Tag = "Mare YT Downloader • v0.4.1";
             Text = Tag.ToString();
             StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(940, 650);
@@ -167,7 +168,7 @@ namespace MareYTDownloader
             var header = new Panel { Dock = DockStyle.Top, Height = 98, BackColor = background, Padding = new Padding(24, 16, 24, 12) };
             var brand = new Label { Text = "Mare YT Downloader", Tag = "Mare YT Downloader", Font = new Font("Segoe UI Semibold", 20F, FontStyle.Bold), ForeColor = foreground, AutoSize = true, Location = new Point(24, 14) };
             var subtitle = new Label { Text = T("A simple desktop front end for yt-dlp"), Tag = "A simple desktop front end for yt-dlp", Font = new Font("Segoe UI", 9F), ForeColor = muted, AutoSize = true, Location = new Point(27, 55) };
-            var version = new Label { Text = "v0.4.0", Tag = "v0.4.0", Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold), ForeColor = accent, AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(1015, 29) };
+            var version = new Label { Text = "v0.4.1", Tag = "v0.4.1", Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold), ForeColor = accent, AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(1015, 29) };
             header.Controls.Add(brand);
             header.Controls.Add(subtitle);
             header.Controls.Add(version);
@@ -233,8 +234,8 @@ namespace MareYTDownloader
             optionsCard.Controls.Add(typeCombo);
 
             optionsCard.Controls.Add(MakeLabel("Quality / format", 380, 49, 170, false));
-            qualityCombo = MakeCombo(380, 72, 510);
-            qualityCombo.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            qualityCombo = MakeCombo(380, 72, 450);
+            qualityCombo.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             optionsCard.Controls.Add(qualityCombo);
 
             optionsCard.Controls.Add(MakeLabel("Save to", 18, 118, 90, false));
@@ -311,10 +312,13 @@ namespace MareYTDownloader
             cancel.Click += delegate { CancelSelected(); };
             var clear = MakeButton("Clear completed", 342, 0, 150, 38, false);
             clear.Click += delegate { ClearCompleted(); };
+            var remove = MakeButton("Remove selected", 504, 0, 150, 38, false);
+            remove.Click += delegate { RemoveSelected(); };
             root.Controls.Add(queueGrid);
             root.Controls.Add(retry);
             root.Controls.Add(cancel);
             root.Controls.Add(clear);
+            root.Controls.Add(remove);
             Action layout = delegate
             {
                 int buttonTop = Math.Max(18, root.ClientSize.Height - 54);
@@ -323,6 +327,7 @@ namespace MareYTDownloader
                 retry.SetBounds(18, buttonTop, 150, 38);
                 cancel.SetBounds(180, buttonTop, 150, 38);
                 clear.SetBounds(342, buttonTop, 150, 38);
+                remove.SetBounds(504, buttonTop, 150, 38);
             };
             root.Resize += delegate { layout(); };
             layout();
@@ -771,11 +776,16 @@ namespace MareYTDownloader
                 {
                     activeProcess = null;
                     downloadActive = false;
-                    if (item.CancelRequested && result.ExitCode != 0)
+                    if (item.CancelRequested)
                     {
                         item.Status = "Cancelled";
                         item.Progress = "Cancelled";
-                        SetStatus("Download cancelled.");
+                        if (item.RemoveWhenFinished)
+                        {
+                            queue.Remove(item);
+                            SetStatus("Download cancelled and removed from the queue.");
+                        }
+                        else SetStatus("Download cancelled.");
                     }
                     else if (result.ExitCode == 0)
                     {
@@ -855,10 +865,7 @@ namespace MareYTDownloader
                     };
                     process.Start();
                     activeProcess = process;
-                    if (job.CancelRequested)
-                    {
-                        try { process.Kill(); } catch { }
-                    }
+                    if (job.CancelRequested) KillProcessTree(process);
                     process.BeginOutputReadLine();
                     process.BeginErrorReadLine();
                     process.WaitForExit();
@@ -900,7 +907,7 @@ namespace MareYTDownloader
                 item.CancelRequested = true;
                 if (activeProcess != null)
                 {
-                    try { activeProcess.Kill(); } catch { }
+                    RequestProcessTreeKill(activeProcess);
                 }
                 SetStatus("Cancelling the active download…");
             }
@@ -916,6 +923,65 @@ namespace MareYTDownloader
         {
             queue.RemoveAll(q => q.Status == "Completed" || q.Status == "Cancelled");
             RefreshQueue();
+        }
+
+        private void RemoveSelected()
+        {
+            if (queueGrid == null || queueGrid.SelectedRows.Count == 0) return;
+            int id = Convert.ToInt32(queueGrid.SelectedRows[0].Cells["id"].Value);
+            var item = queue.FirstOrDefault(q => q.Id == id);
+            if (item == null) return;
+            if (item == activeJob)
+            {
+                item.RemoveWhenFinished = true;
+                item.CancelRequested = true;
+                if (activeProcess != null) RequestProcessTreeKill(activeProcess);
+                SetStatus("Cancelling and removing the active download…");
+                return;
+            }
+            queue.Remove(item);
+            RefreshQueue();
+            UpdateActionButtons();
+        }
+
+        private static void RequestProcessTreeKill(Process process)
+        {
+            if (process == null) return;
+            ThreadPool.QueueUserWorkItem(delegate { KillProcessTree(process); });
+        }
+
+        private static void KillProcessTree(Process process)
+        {
+            if (process == null) return;
+            int processId;
+            try
+            {
+                if (process.HasExited) return;
+                processId = process.Id;
+            }
+            catch { return; }
+
+            try
+            {
+                var start = new ProcessStartInfo
+                {
+                    FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "taskkill.exe"),
+                    Arguments = "/PID " + processId.ToString(System.Globalization.CultureInfo.InvariantCulture) + " /T /F",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WindowStyle = ProcessWindowStyle.Hidden
+                };
+                using (var killer = Process.Start(start))
+                {
+                    if (killer != null && !killer.WaitForExit(5000))
+                    {
+                        try { killer.Kill(); } catch { }
+                    }
+                }
+            }
+            catch { }
+
+            try { if (!process.HasExited) process.Kill(); } catch { }
         }
 
         private void RefreshQueue()
@@ -1051,7 +1117,7 @@ namespace MareYTDownloader
             string url = "https://api.github.com/repos/" + repository + "/releases?per_page=1";
             var request = (HttpWebRequest)WebRequest.Create(url);
             request.Method = "GET";
-            request.UserAgent = "Mare-YT-Downloader/0.4.0";
+            request.UserAgent = "Mare-YT-Downloader/0.4.1";
             request.Accept = "application/vnd.github+json";
             request.Timeout = 45000;
             request.ReadWriteTimeout = 45000;
@@ -1095,7 +1161,7 @@ namespace MareYTDownloader
             if (File.Exists(destination)) File.Delete(destination);
             var request = (HttpWebRequest)WebRequest.Create(url);
             request.Method = "GET";
-            request.UserAgent = "Mare-YT-Downloader/0.4.0";
+            request.UserAgent = "Mare-YT-Downloader/0.4.1";
             request.Timeout = 60000;
             request.ReadWriteTimeout = 60000;
             using (var response = (HttpWebResponse)request.GetResponse())
@@ -1366,7 +1432,7 @@ namespace MareYTDownloader
                 var answer = ShowMessage("A download is active. Exit and cancel it?", "Download in progress", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                 if (answer != DialogResult.Yes) return;
                 if (activeJob != null) activeJob.CancelRequested = true;
-                try { if (activeProcess != null) activeProcess.Kill(); } catch { }
+                RequestProcessTreeKill(activeProcess);
             }
             closingFromTray = true;
             Close();

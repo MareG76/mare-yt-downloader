@@ -1,4 +1,4 @@
-# Mare YT Downloader v0.4.0
+# Mare YT Downloader v0.4.1
 
 A Windows desktop app for downloading video and audio with yt-dlp. Choose English, Serbian (Latin), or Hungarian from **Settings → Interface language**. The choice is saved between launches.
 
@@ -17,7 +17,7 @@ No Python, installer, or administrator rights are required. Windows 10/11 with .
 
 - English, Serbian, and Hungarian interface, saved across launches.
 - Basic quality presets and Advanced video/audio formats from yt-dlp metadata.
-- Playlist detection and download queue with progress, cancellation, retry, and completion cleanup.
+- Playlist detection and download queue with progress, cancellation, retry, per-item removal, and completion cleanup.
 - Clipboard paste and remembered download folder.
 - Startup checks, optional automatic yt-dlp updates, manual update, Stable/Nightly channels. Updates wait until analysis and downloads are idle.
 - Diagnostics for yt-dlp, JavaScript runtimes, FFmpeg, and FFprobe.
