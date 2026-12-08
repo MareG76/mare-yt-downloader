@@ -8,7 +8,7 @@ if (-not (Test-Path -LiteralPath $compiler)) {
     throw ".NET Framework C# compiler not found."
 }
 $testExe = Join-Path ([IO.Path]::GetTempPath()) "MareYTDownloader-CoreTests.exe"
-$testSources = @("/nologo", "/codepage:65001", "/target:exe", "/out:$testExe", "/reference:System.Web.Extensions.dll", (Join-Path $root "Core.cs"), (Join-Path $root "Localizer.cs"), (Join-Path $root "Test-Core.cs"))
+$testSources = @("/nologo", "/codepage:65001", "/target:exe", "/out:$testExe", "/reference:System.Web.Extensions.dll", "/reference:System.IO.Compression.dll", (Join-Path $root "Core.cs"), (Join-Path $root "Localizer.cs"), (Join-Path $root "UpdateServices.cs"), (Join-Path $root "Test-Core.cs"))
 & $compiler @testSources
 if ($LASTEXITCODE -ne 0) { throw "Test build failed." }
 & $testExe

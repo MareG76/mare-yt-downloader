@@ -14,17 +14,31 @@ if (-not (Test-Path -LiteralPath $icon)) {
 $sources = @(
     (Join-Path $PSScriptRoot "Core.cs"),
     (Join-Path $PSScriptRoot "Localizer.cs"),
+    (Join-Path $PSScriptRoot "UpdateServices.cs"),
     (Join-Path $PSScriptRoot "MainForm.cs"),
     (Join-Path $PSScriptRoot "Program.cs")
 )
 $arguments = @(
     "/nologo", "/codepage:65001", "/target:winexe", "/platform:anycpu", "/optimize+",
     "/out:$output", "/win32icon:$icon", "/reference:System.Windows.Forms.dll", "/reference:System.Drawing.dll",
-    "/reference:System.Web.Extensions.dll"
+    "/reference:System.Web.Extensions.dll", "/reference:System.IO.Compression.dll"
 ) + $sources
 & $compiler @arguments
 if ($LASTEXITCODE -ne 0) {
     throw "Build failed with exit code $LASTEXITCODE."
 }
 Write-Host "Built $output"
+
+$updater = Join-Path $PSScriptRoot "MareYTDownloader.Updater.exe"
+$updaterSources = @(
+    "/nologo", "/codepage:65001", "/target:winexe", "/platform:anycpu", "/optimize+",
+    "/out:$updater", "/win32icon:$icon", "/reference:System.Windows.Forms.dll", "/reference:System.IO.Compression.dll",
+    (Join-Path $PSScriptRoot "Localizer.cs"),
+    (Join-Path $PSScriptRoot "Updater.cs")
+)
+& $compiler @updaterSources
+if ($LASTEXITCODE -ne 0) {
+    throw "Update helper build failed with exit code $LASTEXITCODE."
+}
+Write-Host "Built $updater"
 

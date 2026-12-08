@@ -36,8 +36,47 @@ namespace MareYTDownloader
         public bool IsVideo { get { return VideoCodec != "none"; } }
     }
 
+    public sealed class ReleaseAssetInfo
+    {
+        public string Tag { get; set; }
+        public string PublishedAt { get; set; }
+        public string AssetName { get; set; }
+        public string AssetUrl { get; set; }
+        public string Sha256 { get; set; }
+        public long Size { get; set; }
+    }
+
     public static class Core
     {
+        public static ReleaseAssetInfo ParseGitHubReleaseAsset(string json, string assetName)
+        {
+            if (String.IsNullOrWhiteSpace(json)) throw new InvalidOperationException("GitHub returned an empty release response.");
+            if (String.IsNullOrWhiteSpace(assetName)) throw new ArgumentException("An asset name is required.", "assetName");
+            var serializer = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
+            var release = serializer.DeserializeObject(json) as Dictionary<string, object>;
+            if (release == null) throw new InvalidOperationException("GitHub returned a release response in an unexpected format.");
+            string tag = release.ContainsKey("tag_name") ? Convert.ToString(release["tag_name"], CultureInfo.InvariantCulture) : String.Empty;
+            string publishedAt = release.ContainsKey("published_at") ? Convert.ToString(release["published_at"], CultureInfo.InvariantCulture) : String.Empty;
+            var assets = release.ContainsKey("assets") ? release["assets"] as object[] : null;
+            if (assets == null) throw new InvalidOperationException("The GitHub release does not contain an asset list.");
+            foreach (object rawAsset in assets)
+            {
+                var asset = rawAsset as Dictionary<string, object>;
+                if (asset == null) continue;
+                string name = asset.ContainsKey("name") ? Convert.ToString(asset["name"], CultureInfo.InvariantCulture) : String.Empty;
+                if (!String.Equals(name, assetName, StringComparison.OrdinalIgnoreCase)) continue;
+                string url = asset.ContainsKey("browser_download_url") ? Convert.ToString(asset["browser_download_url"], CultureInfo.InvariantCulture) : String.Empty;
+                string digest = asset.ContainsKey("digest") ? Convert.ToString(asset["digest"], CultureInfo.InvariantCulture) : String.Empty;
+                string sha = digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) ? digest.Substring(7) : String.Empty;
+                long size = 0;
+                if (asset.ContainsKey("size")) Int64.TryParse(Convert.ToString(asset["size"], CultureInfo.InvariantCulture), NumberStyles.Integer, CultureInfo.InvariantCulture, out size);
+                if (String.IsNullOrWhiteSpace(tag) || String.IsNullOrWhiteSpace(url)) throw new InvalidOperationException("GitHub returned incomplete release information for " + assetName + ".");
+                if (sha.Length != 64 || !Regex.IsMatch(sha, "^[0-9a-fA-F]{64}$")) throw new InvalidOperationException("GitHub did not provide a valid SHA-256 digest for " + assetName + ". The file was not downloaded.");
+                return new ReleaseAssetInfo { Tag = tag, PublishedAt = publishedAt, AssetName = name, AssetUrl = url, Sha256 = sha.ToLowerInvariant(), Size = size };
+            }
+            throw new InvalidOperationException("The GitHub release " + tag + " does not contain the expected file: " + assetName + ".");
+        }
+
         public static List<FormatChoice> BasicChoices(bool audio)
         {
             return BasicChoices(audio, "en");
@@ -209,6 +248,11 @@ namespace MareYTDownloader
                 if (b < a) return false;
             }
             return false;
+        }
+
+        public static bool ShouldInstallAppUpdate(bool manualCheck, bool startupCheck, bool automaticUpdatesEnabled)
+        {
+            return manualCheck || (startupCheck && automaticUpdatesEnabled);
         }
 
         public static string QuoteArgument(string value)
