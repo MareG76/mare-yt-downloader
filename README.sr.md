@@ -1,4 +1,4 @@
-# Mare YT Downloader v0.5.0
+# Mare YT Downloader v0.5.1
 
 ![Ikonica aplikacije Mare YT Downloader](MareYTDownloader.png)
 
@@ -33,6 +33,8 @@ Prenosivi ZIP je mali. Internet je potreban pri prvom pokretanju; FFmpeg paket j
 
 Otvori **Podešavanja → Ažuriranje softvera**. **Proveri ažuriranja pri pokretanju** uključuje proveru novih verzija. Dve opcije za automatsko ažuriranje određuju da li se pronađene verzije instaliraju bez ručnog klika. Dugme **Proveri / ažuriraj sada** odmah proverava i instalira dostupna ažuriranja.
 
+Provera pri pokretanju i automatsko instaliranje ažuriranja alata i aplikacije uključeni su podrazumevano. Mogu se isključiti u Podešavanjima.
+
 Aplikacija preuzima yt-dlp sa zvaničnog Stable ili Nightly kanala, Deno sa zvaničnih Deno izdanja na GitHub-u, a FFmpeg iz izdanja održavanih za yt-dlp. Alati i manifesti ažuriranja čuvaju se u Windows korisničkom profilu, odvojeno od fascikle prenosive aplikacije. Ako izabereš prilagođenu putanju za Deno ili FFmpeg, koristi se taj alat i aplikacija ga ne zamenjuje.
 
 Mare YT Downloader proverava svoja izdanja na GitHub-u. Kada je automatsko ažuriranje aplikacije uključeno, preuzima i proverava ZIP izdanja, zatvara se, zamenjuje izvršne fajlove aplikacije i programa za ažuriranje, pa ponovo pokreće aplikaciju. Fascikla aplikacije mora da dozvoljava upis. Ako Windows ne dozvoli zamenu, raspakuj novi ZIP u fasciklu u koju možeš da upisuješ i pokreni novu verziju odatle. Ažuriranje se ne odvija dok traju preuzimanje ili analiza.
@@ -46,3 +48,4 @@ Pogledaj [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) za izvore alata i info
 U PowerShell-u pokreni `build.ps1` da napravi aplikaciju i njen program za ažuriranje pomoću .NET Framework C# kompajlera. Pokreni `Test.ps1` za provere. One obuhvataju parsiranje formata, plejliste, jezike, poređenje verzija, GitHub metapodatke izdanja, SHA-256, proveru arhiva alata i Windows argumente. Testovi ne preuzimaju medije niti kontaktiraju GitHub.
 
 Za engleska ili mađarska uputstva pogledaj [README.md](README.md) ili [README.hu.md](README.hu.md).
+

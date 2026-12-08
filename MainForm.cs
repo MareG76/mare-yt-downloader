@@ -92,13 +92,13 @@ namespace MareYTDownloader
         private TextBox folderBox;
         private Button queueButton;
         private ProgressBar progressBar;
-        private Label statusLabel;
+        private TextBox statusLabel;
         private RichTextBox logBox;
         private DataGridView queueGrid;
-        private Label updateLabel;
-        private Label ytdlpDiagnostic;
-        private Label jsDiagnostic;
-        private Label ffmpegDiagnostic;
+        private TextBox updateLabel;
+        private TextBox ytdlpDiagnostic;
+        private TextBox jsDiagnostic;
+        private TextBox ffmpegDiagnostic;
         private CheckBox checkOnStartupBox;
         private CheckBox autoUpdateBox;
         private CheckBox autoUpdateAppBox;
@@ -155,7 +155,7 @@ namespace MareYTDownloader
 
         private void BuildWindow()
         {
-            Tag = "Mare YT Downloader • v0.5.0";
+            Tag = "Mare YT Downloader • v0.5.1";
             Text = Tag.ToString();
             StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(940, 650);
@@ -168,7 +168,7 @@ namespace MareYTDownloader
             var header = new Panel { Dock = DockStyle.Top, Height = 98, BackColor = background, Padding = new Padding(24, 16, 24, 12) };
             var brand = new Label { Text = "Mare YT Downloader", Tag = "Mare YT Downloader", Font = new Font("Segoe UI Semibold", 20F, FontStyle.Bold), ForeColor = foreground, AutoSize = true, Location = new Point(24, 14) };
             var subtitle = new Label { Text = T("A simple desktop front end for yt-dlp"), Tag = "A simple desktop front end for yt-dlp", Font = new Font("Segoe UI", 9F), ForeColor = muted, AutoSize = true, Location = new Point(27, 55) };
-            var version = new Label { Text = "v0.5.0", Tag = "v0.5.0", Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold), ForeColor = accent, AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(1015, 29) };
+            var version = new Label { Text = "v0.5.1", Tag = "v0.5.1", Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold), ForeColor = accent, AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(1015, 29) };
             header.Controls.Add(brand);
             header.Controls.Add(subtitle);
             header.Controls.Add(version);
@@ -205,7 +205,7 @@ namespace MareYTDownloader
 
         private void BuildDownloadPage(TabPage page)
         {
-            var root = new Panel { Dock = DockStyle.Fill, BackColor = background };
+            var root = new Panel { Dock = DockStyle.Fill, BackColor = background, AutoScroll = true };
             var linkLabel = MakeLabel("Video or playlist URL", 18, 14, 400, true);
             urlBox = new TextBox { Location = new Point(18, 43), Size = new Size(700, 34), Anchor = AnchorStyles.Top | AnchorStyles.Left, Font = new Font("Segoe UI", 10F), BackColor = surface, ForeColor = foreground, BorderStyle = BorderStyle.FixedSingle };
             pasteButton = MakeButton("Paste", 730, 42, 86, 36, false);
@@ -221,24 +221,24 @@ namespace MareYTDownloader
 
             var optionsCard = new Panel { Location = new Point(18, 164), Size = new Size(920, 190), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = surface, Padding = new Padding(18) };
             optionsCard.Controls.Add(MakeLabel("Download options", 18, 15, 300, true));
-            optionsCard.Controls.Add(MakeLabel("Mode", 18, 49, 80, false));
+            optionsCard.Controls.Add(MakeLabel("Mode", 18, 45, 80, false));
             modeCombo = MakeCombo(18, 72, 170);
             modeCombo.Items.AddRange(new object[] { T("Basic"), T("Advanced") });
             modeCombo.SelectedIndexChanged += delegate { RefreshFormatChoices(); SaveControlSettings(); };
             optionsCard.Controls.Add(modeCombo);
 
-            optionsCard.Controls.Add(MakeLabel("Media", 210, 49, 80, false));
+            optionsCard.Controls.Add(MakeLabel("Media", 210, 45, 80, false));
             typeCombo = MakeCombo(210, 72, 150);
             typeCombo.Items.AddRange(new object[] { T("Video"), T("Audio") });
             typeCombo.SelectedIndexChanged += delegate { RefreshFormatChoices(); SaveControlSettings(); };
             optionsCard.Controls.Add(typeCombo);
 
-            optionsCard.Controls.Add(MakeLabel("Quality / format", 380, 49, 170, false));
+            optionsCard.Controls.Add(MakeLabel("Quality / format", 380, 45, 170, false));
             qualityCombo = MakeCombo(380, 72, 450);
             qualityCombo.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             optionsCard.Controls.Add(qualityCombo);
 
-            optionsCard.Controls.Add(MakeLabel("Save to", 18, 118, 90, false));
+            optionsCard.Controls.Add(MakeLabel("Save to", 18, 114, 90, false));
             folderBox = new TextBox { Location = new Point(18, 141), Size = new Size(760, 28), Anchor = AnchorStyles.Top | AnchorStyles.Left, BackColor = surfaceLight, ForeColor = foreground, BorderStyle = BorderStyle.FixedSingle };
             folderBox.TextChanged += delegate { settings.DownloadFolder = folderBox.Text; SaveSettings(); };
             var browse = MakeButton("Browse", 790, 138, 100, 32, false);
@@ -261,10 +261,10 @@ namespace MareYTDownloader
             var openFolder = MakeButton("Open download folder", 250, 373, 190, 42, false);
             openFolder.Click += delegate { OpenDownloadFolder(); };
             progressBar = new ProgressBar { Location = new Point(18, 432), Size = new Size(920, 18), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Style = ProgressBarStyle.Continuous, Minimum = 0, Maximum = 100 };
-            statusLabel = MakeLabel("Ready", 18, 457, 920, false);
+            statusLabel = MakeStatusBox("Ready", 18, 457, 920, 62, background, true);
 
-            var logTitle = MakeLabel("Activity", 18, 493, 400, true);
-            logBox = new RichTextBox { Location = new Point(18, 520), Size = new Size(920, 142), Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right, BackColor = surface, ForeColor = muted, BorderStyle = BorderStyle.None, ReadOnly = true, DetectUrls = false, Font = new Font("Consolas", 8.5F) };
+            var logTitle = MakeLabel("Activity", 18, 526, 400, true);
+            logBox = new RichTextBox { Location = new Point(18, 553), Size = new Size(920, 110), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = surface, ForeColor = muted, BorderStyle = BorderStyle.None, ReadOnly = true, DetectUrls = false, WordWrap = true, Font = new Font("Consolas", 9F) };
             root.Controls.Add(linkLabel);
             root.Controls.Add(urlBox);
             root.Controls.Add(pasteButton);
@@ -284,9 +284,12 @@ namespace MareYTDownloader
                 analyzeButton.Left = Math.Max(18, right - analyzeButton.Width);
                 pasteButton.Left = Math.Max(18, analyzeButton.Left - pasteButton.Width - 10);
                 urlBox.Width = Math.Max(250, pasteButton.Left - urlBox.Left - 10);
+                logBox.Height = Math.Max(110, root.ClientSize.Height - logBox.Top - 18);
+                root.AutoScrollMinSize = new Size(0, logBox.Bottom + 18);
                 analyzeButton.BringToFront();
                 pasteButton.BringToFront();
             };
+            root.AutoScrollMinSize = new Size(0, logBox.Bottom + 18);
             root.PerformLayout();
             page.Controls.Add(root);
             RefreshFormatChoices();
@@ -346,7 +349,7 @@ namespace MareYTDownloader
         private void BuildSettingsPage(TabPage page)
         {
             var root = new Panel { Dock = DockStyle.Fill, BackColor = background, AutoScroll = true };
-            var updateCard = new Panel { Location = new Point(18, 18), Size = new Size(920, 250), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = surface };
+            var updateCard = new Panel { Location = new Point(18, 18), Size = new Size(920, 330), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = surface };
             updateCard.Controls.Add(MakeLabel("Software updates", 18, 16, 300, true));
             updateCard.Controls.Add(MakeLabel("Interface language", 520, 16, 125, false));
             languageCombo = MakeCombo(650, 13, 180);
@@ -368,37 +371,37 @@ namespace MareYTDownloader
             updateCard.Controls.Add(checkOnStartupBox);
             updateCard.Controls.Add(autoUpdateBox);
             updateCard.Controls.Add(autoUpdateAppBox);
-            updateCard.Controls.Add(MakeLabel("Update channel", 20, 153, 130, false));
+            updateCard.Controls.Add(MakeLabel("Update channel", 20, 149, 130, false));
             channelCombo = MakeCombo(20, 177, 180);
             channelCombo.Items.AddRange(new object[] { "Stable", "Nightly" });
             channelCombo.SelectedIndexChanged += delegate { settings.Channel = SelectedChannel(); SaveSettings(); };
             updateButton = MakeButton("Check / update now", 225, 174, 190, 36, true);
             updateButton.Click += delegate { CheckYtDlp(true, false); };
-            updateLabel = MakeLabel("Checks and updates yt-dlp, FFmpeg, Deno and this app.", 435, 182, 455, false);
+            updateLabel = MakeStatusBox("Checks and updates yt-dlp, FFmpeg, Deno and this app.", 20, 220, 880, 96, surface, true);
             updateLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             updateCard.Controls.Add(channelCombo);
             updateCard.Controls.Add(updateButton);
             updateCard.Controls.Add(updateLabel);
 
-            var diagnosticsCard = new Panel { Location = new Point(18, 284), Size = new Size(920, 214), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = surface };
+            var diagnosticsCard = new Panel { Location = new Point(18, 366), Size = new Size(920, 274), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = surface };
             diagnosticsCard.Controls.Add(MakeLabel("Runtime and media tools", 18, 16, 300, true));
-            ytdlpDiagnostic = MakeLabel("yt-dlp: checking…", 20, 53, 880, false);
-            jsDiagnostic = MakeLabel("JavaScript runtime: checking…", 20, 83, 880, false);
-            ffmpegDiagnostic = MakeLabel("FFmpeg: checking…", 20, 113, 880, false);
+            ytdlpDiagnostic = MakeStatusBox("yt-dlp: checking…", 20, 50, 880, 38, surface, true);
+            jsDiagnostic = MakeStatusBox("JavaScript runtime: checking…", 20, 91, 880, 62, surface, true);
+            ffmpegDiagnostic = MakeStatusBox("FFmpeg: checking…", 20, 156, 880, 48, surface, true);
             diagnosticsCard.Controls.Add(ytdlpDiagnostic);
             diagnosticsCard.Controls.Add(jsDiagnostic);
             diagnosticsCard.Controls.Add(ffmpegDiagnostic);
-            var refreshDiagnostics = MakeButton("Refresh", 20, 155, 110, 34, false);
+            var refreshDiagnostics = MakeButton("Refresh", 20, 220, 110, 34, false);
             refreshDiagnostics.Click += delegate { RefreshDiagnostics(); };
-            var denoLink = MakeButton("Deno setup", 145, 155, 125, 34, false);
+            var denoLink = MakeButton("Deno setup", 145, 220, 125, 34, false);
             denoLink.Click += delegate { OpenUrl("https://docs.deno.com/runtime/getting_started/installation/"); };
-            var ffmpegLink = MakeButton("FFmpeg site", 285, 155, 125, 34, false);
+            var ffmpegLink = MakeButton("FFmpeg site", 285, 220, 125, 34, false);
             ffmpegLink.Click += delegate { OpenUrl("https://ffmpeg.org/download.html"); };
             diagnosticsCard.Controls.Add(refreshDiagnostics);
             diagnosticsCard.Controls.Add(denoLink);
             diagnosticsCard.Controls.Add(ffmpegLink);
 
-            var pathsCard = new Panel { Location = new Point(18, 512), Size = new Size(920, 155), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = surface };
+            var pathsCard = new Panel { Location = new Point(18, 658), Size = new Size(920, 155), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = surface };
             pathsCard.Controls.Add(MakeLabel("Optional custom tool paths", 18, 16, 400, true));
             pathsCard.Controls.Add(MakeLabel("FFmpeg", 20, 51, 75, false));
             ffmpegPathBox = new TextBox { Location = new Point(100, 48), Size = new Size(650, 27), Anchor = AnchorStyles.Top | AnchorStyles.Left, BackColor = surfaceLight, ForeColor = foreground, BorderStyle = BorderStyle.FixedSingle };
@@ -439,6 +442,17 @@ namespace MareYTDownloader
             return new Label { Text = T(text), Tag = text, Location = new Point(x, y), Size = new Size(width, 25), ForeColor = strong ? foreground : muted, Font = strong ? new Font("Segoe UI Semibold", 10F, FontStyle.Bold) : new Font("Segoe UI", 9F), AutoEllipsis = true };
         }
 
+        private TextBox MakeStatusBox(string text, int x, int y, int width, int height, Color fill, bool allowScroll)
+        {
+            return new TextBox
+            {
+                Text = T(text), Tag = text, Location = new Point(x, y), Size = new Size(width, height),
+                AutoSize = false, Multiline = true, ReadOnly = true, WordWrap = true, ScrollBars = allowScroll ? ScrollBars.Vertical : ScrollBars.None,
+                BackColor = fill, ForeColor = muted, BorderStyle = BorderStyle.None,
+                Font = new Font("Segoe UI", 9F), TabStop = false, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            };
+        }
+
         private Button MakeButton(string text, int x, int y, int width, int height, bool primary)
         {
             var button = new Button
@@ -456,6 +470,13 @@ namespace MareYTDownloader
         private ComboBox MakeCombo(int x, int y, int width)
         {
             return new ComboBox { Location = new Point(x, y), Size = new Size(width, 30), DropDownStyle = ComboBoxStyle.DropDownList, BackColor = surfaceLight, ForeColor = foreground, FlatStyle = FlatStyle.Flat, Anchor = AnchorStyles.Top | AnchorStyles.Left };
+        }
+
+        private string TranslateLines(string message)
+        {
+            if (String.IsNullOrEmpty(message)) return message;
+            string normalized = message.Replace("\r\n", "\n").Replace('\r', '\n');
+            return String.Join(Environment.NewLine, normalized.Split('\n').Select(line => T(line)).ToArray());
         }
 
         private void LoadSettingsIntoControls()
@@ -576,7 +597,8 @@ namespace MareYTDownloader
 
         private void ApplyTextTree(Control parent)
         {
-            if (parent.Tag is string) parent.Text = T((string)parent.Tag);
+            if (parent.Tag is string)
+                parent.Text = parent == updateLabel || parent == statusLabel ? TranslateLines((string)parent.Tag) : T((string)parent.Tag);
             foreach (Control control in parent.Controls) ApplyTextTree(control);
         }
 
@@ -1115,7 +1137,7 @@ namespace MareYTDownloader
                         ReleaseAssetInfo appRelease = UpdateServices.GetLatestPortableRelease(
                             "https://api.github.com/repos/MareG76/mare-yt-downloader/releases/latest",
                             "MareYTDownloader-", "-Portable.zip");
-                        string currentApp = "v0.5.0";
+                        string currentApp = "v0.5.1";
                         if (Core.IsNewerVersion(currentApp, appRelease.Tag))
                         {
                             if (!updateApp) messages.Add("Mare YT Downloader " + appRelease.Tag + " is available. Use Check / update now to install it.");
@@ -1150,7 +1172,7 @@ namespace MareYTDownloader
                                 return;
                             }
                         }
-                        else messages.Add("Mare YT Downloader is up to date (v0.5.0).");
+                        else messages.Add("Mare YT Downloader is up to date (v0.5.1).");
                     }
                     catch (Exception ex) { messages.Add("Mare YT Downloader: update check failed — " + ex.Message); }
                 }
@@ -1204,7 +1226,7 @@ namespace MareYTDownloader
             string url = "https://api.github.com/repos/" + repository + "/releases?per_page=1";
             var request = (HttpWebRequest)WebRequest.Create(url);
             request.Method = "GET";
-            request.UserAgent = "Mare-YT-Downloader/0.5.0";
+            request.UserAgent = "Mare-YT-Downloader/0.5.1";
             request.Accept = "application/vnd.github+json";
             request.Timeout = 45000;
             request.ReadWriteTimeout = 45000;
@@ -1398,23 +1420,26 @@ namespace MareYTDownloader
             SetLocalizedText(ffmpegDiagnostic, "FFmpeg: checking…");
             ThreadPool.QueueUserWorkItem(delegate
             {
-                string yt = File.Exists(ytDlpPath) ? "yt-dlp " + SafeVersion(ytDlpPath, "--version") + " • " + ytDlpPath : T("yt-dlp not installed yet");
+                string yt = File.Exists(ytDlpPath) ? "yt-dlp " + SafeVersion(ytDlpPath, "--version") : T("yt-dlp not installed yet");
                 string deno = ResolveTool("deno.exe", settings.DenoPath);
                 string node = ResolveTool("node.exe", String.Empty);
                 string bun = ResolveTool("bun.exe", String.Empty);
                 string qjs = ResolveTool("qjs.exe", String.Empty);
                 string js = "No supported JavaScript runtime detected";
-                if (!String.IsNullOrWhiteSpace(deno)) js = "Deno • " + SafeVersion(deno, "--version").Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() + " • " + deno;
-                else if (!String.IsNullOrWhiteSpace(node)) js = "Node.js • " + SafeVersion(node, "--version") + " • " + node;
-                else if (!String.IsNullOrWhiteSpace(bun)) js = "Bun • " + SafeVersion(bun, "--version") + " • " + bun;
-                else if (!String.IsNullOrWhiteSpace(qjs)) js = "QuickJS found • " + qjs;
-                js += "  |  Deno 2.3+ recommended for YouTube; yt-dlp-ejs is bundled in the official exe.";
+                if (!String.IsNullOrWhiteSpace(deno)) js = "Deno • " + SafeVersion(deno, "--version").Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+                else if (!String.IsNullOrWhiteSpace(node)) js = "Node.js • " + SafeVersion(node, "--version");
+                else if (!String.IsNullOrWhiteSpace(bun)) js = "Bun • " + SafeVersion(bun, "--version");
+                else if (!String.IsNullOrWhiteSpace(qjs)) js = "QuickJS found";
+                js += Environment.NewLine + "Deno 2.3+ recommended for YouTube; yt-dlp-ejs is bundled in the official exe.";
                 string ffmpeg = ResolveTool("ffmpeg.exe", settings.FFmpegPath);
                 string ffprobe = ResolveTool("ffprobe.exe", settings.FFmpegPath);
+                string ffVersion = String.IsNullOrWhiteSpace(ffmpeg) ? String.Empty : FirstLine(SafeVersion(ffmpeg, "-version"));
+                const string ffmpegVersionPrefix = "ffmpeg version ";
+                if (ffVersion.StartsWith(ffmpegVersionPrefix, StringComparison.OrdinalIgnoreCase))
+                    ffVersion = ffVersion.Substring(ffmpegVersionPrefix.Length).Split(' ')[0];
                 string ff = String.IsNullOrWhiteSpace(ffmpeg)
                     ? "FFmpeg not detected • needed to merge separate audio and video"
-                    : "FFmpeg • " + SafeVersion(ffmpeg, "-version") + " • " + ffmpeg +
-                      (String.IsNullOrWhiteSpace(ffprobe) ? " • ffprobe not found" : " • ffprobe available");
+                    : "FFmpeg • " + ffVersion + (String.IsNullOrWhiteSpace(ffprobe) ? " • ffprobe not found" : " • ffprobe available");
                 Ui(delegate
                 {
                     SetLocalizedText(ytdlpDiagnostic, yt);
@@ -1582,18 +1607,19 @@ namespace MareYTDownloader
         {
             if (statusLabel == null) return;
             string english = message;
-            SetLocalizedText(statusLabel, message);
+            SetLocalizedText(statusLabel, message, TranslateLines(message));
             statusLabel.ForeColor = english.IndexOf("failed", StringComparison.OrdinalIgnoreCase) >= 0 || english.IndexOf("error", StringComparison.OrdinalIgnoreCase) >= 0 ? Color.FromArgb(255, 148, 148) : muted;
         }
 
         private void SetUpdateStatus(string message)
         {
-            SetLocalizedText(updateLabel, message);
+            SetLocalizedText(updateLabel, message, TranslateLines(message));
         }
 
         private void AddLog(string message)
         {
-            AddRecentLog(DateTime.Now.ToString("HH:mm:ss") + "  " + T(message));
+            string translated = TranslateLines(message).Replace(Environment.NewLine, Environment.NewLine + "        ");
+            AddRecentLog(DateTime.Now.ToString("HH:mm:ss") + "  " + translated);
         }
 
         private void AddRecentLog(string message)
@@ -1646,3 +1672,4 @@ namespace MareYTDownloader
         }
     }
 }
+

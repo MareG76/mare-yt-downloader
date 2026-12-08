@@ -1,4 +1,4 @@
-# Mare YT Downloader v0.5.0
+# Mare YT Downloader v0.5.1
 
 ![Mare YT Downloader app icon](MareYTDownloader.png)
 
@@ -33,6 +33,8 @@ The portable ZIP stays small. An internet connection is needed on first launch; 
 
 Open **Settings → Software updates**. **Check for updates on startup** controls release checks. The two automatic-update options control whether available updates are installed without a manual click. **Check / update now** checks and installs available updates immediately.
 
+Update checks and automatic installation for the tools and the app are enabled by default. You can switch them off in Settings.
+
 The app downloads yt-dlp from its official Stable or Nightly release, Deno from the official Deno GitHub releases, and FFmpeg from the builds maintained for yt-dlp. The tool executables and update manifests stay in your Windows profile, separate from the portable app folder. If a custom Deno or FFmpeg path is selected, that tool is used and the app does not replace it.
 
 Mare YT Downloader checks its own GitHub Releases page. When automatic app updates are enabled, it downloads and verifies the portable release, closes, replaces the app and updater executables, then restarts. Keep the app folder writable. If Windows blocks replacement, extract the new portable ZIP to a writable folder and start it there. Downloads and updates do not run at the same time.
@@ -46,3 +48,4 @@ See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for runtime download source
 Run `build.ps1` in PowerShell to build the app and its update helper with the .NET Framework C# compiler. Run `Test.ps1` to compile and run the checks. They cover format parsing, playlists, languages, version comparison, GitHub release metadata, SHA-256, tool archive validation, and Windows argument quoting. The tests do not download media or contact GitHub.
 
 See [README.sr.md](README.sr.md) or [README.hu.md](README.hu.md) for full Serbian and Hungarian instructions.
+

@@ -161,6 +161,11 @@ namespace MareYTDownloader
             new KeyValuePair<string, string[]>("Download failed. ", new[] { "Preuzimanje nije uspelo. ", "A letöltés sikertelen. " }),
             new KeyValuePair<string, string[]>("Downloading • ", new[] { "Preuzima se • ", "Letöltés • " }),
             new KeyValuePair<string, string[]>("yt-dlp is up to date", new[] { "yt-dlp je ažuriran", "Az yt-dlp naprakész" }),
+            new KeyValuePair<string, string[]>("Deno is up to date", new[] { "Deno je ažuriran", "A Deno naprakész" }),
+            new KeyValuePair<string, string[]>("FFmpeg is up to date", new[] { "FFmpeg je ažuriran", "Az FFmpeg naprakész" }),
+            new KeyValuePair<string, string[]>("Mare YT Downloader is up to date", new[] { "Mare YT Downloader je ažuriran", "A Mare YT Downloader naprakész" }),
+            new KeyValuePair<string, string[]>("Checking software updates…", new[] { "Proveravam ažuriranja softvera…", "Szoftverfrissítések ellenőrzése…" }),
+            new KeyValuePair<string, string[]>("Checking yt-dlp, Deno, FFmpeg and app updates…", new[] { "Proveravam ažuriranja yt-dlp-a, Deno-a, FFmpeg-a i aplikacije…", "Az yt-dlp, a Deno, az FFmpeg és az alkalmazás frissítéseinek ellenőrzése…" }),
             new KeyValuePair<string, string[]>("Deno 2.3+ recommended for YouTube; yt-dlp-ejs is bundled in the official exe.", new[] { "Za YouTube se preporučuje Deno 2.3+; yt-dlp-ejs je uključen u zvanični exe.", "YouTube-hoz a Deno 2.3+ ajánlott; az yt-dlp-ejs benne van a hivatalos exe-ben." }),
             new KeyValuePair<string, string[]>("Could not check or update yt-dlp: ", new[] { "Nije moguće proveriti ili ažurirati yt-dlp: ", "Az yt-dlp ellenőrzése vagy frissítése nem sikerült: " }),
             new KeyValuePair<string, string[]>("Clipboard is unavailable: ", new[] { "Privremena memorija nije dostupna: ", "A vágólap nem érhető el: " }),
@@ -211,3 +216,4 @@ namespace MareYTDownloader
         }
     }
 }
+

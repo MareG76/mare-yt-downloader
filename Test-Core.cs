@@ -38,6 +38,8 @@ internal static class CoreTests
         Assert(Localizer.Translate("Settings", "hu") == "Beállítások", "Hungarian UI text is available");
         Assert(Localizer.Translate("Software updates", "sr") == "Ažuriranje softvera", "Serbian update controls are translated");
         Assert(Localizer.Translate("Automatically update Mare YT Downloader from GitHub", "hu").Contains("GitHubról"), "Hungarian app update control is translated");
+        Assert(Localizer.Translate("Deno is up to date (v2.9.8).", "sr").StartsWith("Deno je ažuriran"), "Serbian Deno update status is translated");
+        Assert(Localizer.Translate("FFmpeg is up to date (latest).", "hu").StartsWith("Az FFmpeg naprakész"), "Hungarian FFmpeg update status is translated");
         Assert(Localizer.Translate("Update could not be installed", "sr") == "Ažuriranje nije moglo da se instalira", "Serbian updater error is translated");
         Assert(Core.BasicChoices(false, "sr")[0].Label == "Najbolji dostupni kvalitet", "Serbian format presets are translated");
         Assert(Core.BasicChoices(false, "hu")[0].Label == "Legjobb elérhető minőség", "Hungarian format presets are translated");
@@ -133,3 +135,4 @@ internal static class CoreTests
         }
     }
 }
+
