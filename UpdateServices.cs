@@ -9,7 +9,7 @@ namespace MareYTDownloader
 {
     internal static class UpdateServices
     {
-        private const string UserAgent = "Mare-YT-Downloader/0.5.1";
+        private const string UserAgent = "Mare-YT-Downloader/0.5.2";
 
         public static ReleaseAssetInfo GetLatestAsset(string apiUrl, string assetName)
         {
@@ -300,4 +300,3 @@ namespace MareYTDownloader
         }
     }
 }
-

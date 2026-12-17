@@ -7,6 +7,9 @@ namespace MareYTDownloader
     {
         private static readonly Dictionary<string, string[]> Texts = new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
+            { "software", new[] { "softver", "szoftver" } },
+            { "Update in progress", new[] { "Ažuriranje je u toku", "Frissítés folyamatban" } },
+            { "Please wait. {0} is being checked or updated. Try again when it finishes.", new[] { "Molim sačekajte. Proverava se ili ažurira {0}. Pokušajte ponovo kada se završi.", "Kérjük, várjon. A(z) {0} ellenőrzése vagy frissítése folyamatban van. Próbálja újra, ha befejeződött." } },
             { "A simple desktop front end for yt-dlp", new[] { "Jednostavan desktop program za yt-dlp", "Egyszerű asztali felület az yt-dlp-hez" } },
             { "Download", new[] { "Preuzimanje", "Letöltés" } },
             { "Queue", new[] { "Red", "Sor" } },
@@ -216,4 +219,3 @@ namespace MareYTDownloader
         }
     }
 }
-

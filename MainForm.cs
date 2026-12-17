@@ -119,6 +119,7 @@ namespace MareYTDownloader
         private QueueItem activeJob;
         private bool downloadActive;
         private bool updateActive;
+        private volatile string updateTarget = String.Empty;
         private bool analysisActive;
         private bool closingFromTray;
         private bool loadingControls;
@@ -155,7 +156,7 @@ namespace MareYTDownloader
 
         private void BuildWindow()
         {
-            Tag = "Mare YT Downloader • v0.5.1";
+            Tag = "Mare YT Downloader • v0.5.2";
             Text = Tag.ToString();
             StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(940, 650);
@@ -168,7 +169,7 @@ namespace MareYTDownloader
             var header = new Panel { Dock = DockStyle.Top, Height = 98, BackColor = background, Padding = new Padding(24, 16, 24, 12) };
             var brand = new Label { Text = "Mare YT Downloader", Tag = "Mare YT Downloader", Font = new Font("Segoe UI Semibold", 20F, FontStyle.Bold), ForeColor = foreground, AutoSize = true, Location = new Point(24, 14) };
             var subtitle = new Label { Text = T("A simple desktop front end for yt-dlp"), Tag = "A simple desktop front end for yt-dlp", Font = new Font("Segoe UI", 9F), ForeColor = muted, AutoSize = true, Location = new Point(27, 55) };
-            var version = new Label { Text = "v0.5.1", Tag = "v0.5.1", Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold), ForeColor = accent, AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(1015, 29) };
+            var version = new Label { Text = "v0.5.2", Tag = "v0.5.2", Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold), ForeColor = accent, AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(1015, 29) };
             header.Controls.Add(brand);
             header.Controls.Add(subtitle);
             header.Controls.Add(version);
@@ -607,6 +608,16 @@ namespace MareYTDownloader
             return MessageBox.Show(this, T(message), T(title), buttons, icon);
         }
 
+        private bool ShowUpdateWaitMessage()
+        {
+            if (!updateActive) return false;
+            string target = updateTarget;
+            if (String.IsNullOrWhiteSpace(target)) target = T("software");
+            string message = String.Format(T("Please wait. {0} is being checked or updated. Try again when it finishes."), target);
+            MessageBox.Show(this, message, T("Update in progress"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return true;
+        }
+
         private void SaveSettings()
         {
             try
@@ -630,6 +641,7 @@ namespace MareYTDownloader
 
         private void AnalyzeUrl()
         {
+            if (ShowUpdateWaitMessage()) return;
             string url = urlBox.Text.Trim();
             Uri parsed;
             if (!Uri.TryCreate(url, UriKind.Absolute, out parsed) || (parsed.Scheme != Uri.UriSchemeHttp && parsed.Scheme != Uri.UriSchemeHttps))
@@ -641,11 +653,7 @@ namespace MareYTDownloader
             {
                 SetStatus("Installing yt-dlp before analyzing the link…");
                 CheckYtDlp(false, false);
-                return;
-            }
-            if (updateActive)
-            {
-                SetStatus("Wait for the yt-dlp update check to finish before analyzing the link.");
+                ShowUpdateWaitMessage();
                 return;
             }
             if (analysisActive) return;
@@ -740,6 +748,7 @@ namespace MareYTDownloader
 
         private void AddQueueItem()
         {
+            if (ShowUpdateWaitMessage()) return;
             string url = urlBox.Text.Trim();
             Uri parsed;
             if (!Uri.TryCreate(url, UriKind.Absolute, out parsed) || (parsed.Scheme != Uri.UriSchemeHttp && parsed.Scheme != Uri.UriSchemeHttps))
@@ -930,7 +939,7 @@ namespace MareYTDownloader
 
         private void RetrySelected()
         {
-            if (updateActive) return;
+            if (ShowUpdateWaitMessage()) return;
             if (queueGrid == null || queueGrid.SelectedRows.Count == 0) return;
             int id = Convert.ToInt32(queueGrid.SelectedRows[0].Cells["id"].Value);
             var item = queue.FirstOrDefault(q => q.Id == id);
@@ -1070,7 +1079,6 @@ namespace MareYTDownloader
         private void UpdateActionButtons()
         {
             if (updateButton != null) updateButton.Enabled = !updateActive && !downloadActive && !queue.Any(q => q.Status == "Queued");
-            if (queueButton != null) queueButton.Enabled = !updateActive;
         }
 
         private void RefreshQueueRows()
@@ -1093,6 +1101,7 @@ namespace MareYTDownloader
                 if (!startup) ShowMessage(message, "Downloads are active", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
+            updateTarget = "yt-dlp";
             updateActive = true;
             UpdateActionButtons();
             SetUpdateStatus("Checking yt-dlp, Deno, FFmpeg and app updates…");
@@ -1108,6 +1117,7 @@ namespace MareYTDownloader
                 catch (Exception ex) { messages.Add("yt-dlp: update check failed — " + ex.Message); }
                 changed |= ytChanged;
 
+                updateTarget = "Deno";
                 bool denoChanged = false;
                 try
                 {
@@ -1118,6 +1128,7 @@ namespace MareYTDownloader
                 catch (Exception ex) { messages.Add("Deno: update check failed — " + ex.Message); }
                 changed |= denoChanged;
 
+                updateTarget = "FFmpeg";
                 bool ffmpegChanged = false;
                 try
                 {
@@ -1131,13 +1142,14 @@ namespace MareYTDownloader
                 bool shouldCheckApp = startup || updateIfAvailable;
                 if (shouldCheckApp)
                 {
+                    updateTarget = "Mare YT Downloader";
                     bool updateApp = Core.ShouldInstallAppUpdate(updateIfAvailable, startup, settings.AutoUpdateApp);
                     try
                     {
                         ReleaseAssetInfo appRelease = UpdateServices.GetLatestPortableRelease(
                             "https://api.github.com/repos/MareG76/mare-yt-downloader/releases/latest",
                             "MareYTDownloader-", "-Portable.zip");
-                        string currentApp = "v0.5.1";
+                        string currentApp = "v0.5.2";
                         if (Core.IsNewerVersion(currentApp, appRelease.Tag))
                         {
                             if (!updateApp) messages.Add("Mare YT Downloader " + appRelease.Tag + " is available. Use Check / update now to install it.");
@@ -1172,7 +1184,7 @@ namespace MareYTDownloader
                                 return;
                             }
                         }
-                        else messages.Add("Mare YT Downloader is up to date (v0.5.1).");
+                        else messages.Add("Mare YT Downloader is up to date (v0.5.2).");
                     }
                     catch (Exception ex) { messages.Add("Mare YT Downloader: update check failed — " + ex.Message); }
                 }
@@ -1182,6 +1194,7 @@ namespace MareYTDownloader
                 Ui(delegate
                 {
                     updateActive = false;
+                    updateTarget = String.Empty;
                     SetUpdateStatus(finalMessage);
                     SetStatus(finalMessage);
                     AddLog(finalMessage);
@@ -1226,7 +1239,7 @@ namespace MareYTDownloader
             string url = "https://api.github.com/repos/" + repository + "/releases?per_page=1";
             var request = (HttpWebRequest)WebRequest.Create(url);
             request.Method = "GET";
-            request.UserAgent = "Mare-YT-Downloader/0.5.1";
+            request.UserAgent = "Mare-YT-Downloader/0.5.2";
             request.Accept = "application/vnd.github+json";
             request.Timeout = 45000;
             request.ReadWriteTimeout = 45000;
@@ -1672,4 +1685,3 @@ namespace MareYTDownloader
         }
     }
 }
-
